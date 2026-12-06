@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Story</title>
+<style>
+:root{--accent:#0078D4;--page-bg:#000;--text:#eee;--box-rgb:17,17,17;--text-rgb:238,238,238;--box-alpha:.92;--text-alpha:1}
+body{margin:0;background:var(--page-bg);color:var(--text);font-family:'Arial',sans-serif;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#game{background:#000;position:relative;display:flex;flex-direction:column;border-radius:0;overflow:hidden}
+#game:fullscreen{width:100vw;height:100vh;border:none}
+#viewport{flex:1;position:relative;background:#000;overflow:hidden}
+#bg{width:100%;height:100%;object-fit:cover;transition:opacity .45s ease,transform .7s ease;background:#000}
+#bg.is-fading{opacity:0;transform:scale(1.02)}
+#bg.is-ending{transition:opacity .95s ease,transform 1.2s ease}
+#game:fullscreen #bg{object-fit:contain}
+#char{position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-height:90%;z-index:5;transition:opacity .35s ease}
+#char.is-fading{opacity:0}
+#ui{position:absolute;inset:0;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none}
+#box{background:rgba(var(--box-rgb),var(--box-alpha));color:rgba(var(--text-rgb),var(--text-alpha));border:1px solid var(--accent);padding:20px;pointer-events:auto;border-radius:0;transition:opacity .28s ease}
+#box.is-fading,#choices.is-fading{opacity:0}
+#name{color:var(--accent);font-weight:bold;margin-bottom:5px;font-size:1.1em}
+#content{font-size:1.3em;line-height:1.5;color:rgba(var(--text-rgb),var(--text-alpha))}
+#bar{padding:15px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;z-index:20}
+#fs{position:absolute;top:10px;right:10px;z-index:100;background:rgba(0,0,0,0.5);border:none;color:#fff;cursor:pointer;padding:8px;border-radius:0}
+.btn{background:rgba(var(--box-rgb),.9);border:1px solid var(--accent);color:var(--text);padding:10px 20px;cursor:pointer;font-weight:bold;border-radius:0}
+.btn:hover{background:var(--accent);color:#fff}
+#choices{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;transition:opacity .28s ease}
+#brand{position:fixed;left:18px;top:18px;z-index:10;opacity:.86;pointer-events:none}
+#brand img{display:block;max-width:120px;max-height:120px;object-fit:contain}
+#settings{position:absolute;right:10px;bottom:10px;z-index:100;background:rgba(var(--box-rgb),.92);border:1px solid var(--accent);color:var(--text);padding:10px;display:none;min-width:210px}
+#settings label{display:block;font-size:.82em;margin:8px 0 4px}
+#settings input{width:100%}
+#settingsBtn{position:absolute;right:10px;bottom:10px;z-index:101;padding:8px 10px}
+#settings.open + #settingsBtn{bottom:132px}
+
+#game{width:100vw;height:100vh;border:none}
+#viewport{position:absolute;inset:0}
+#ui{justify-content:flex-end;padding:24px 7vw 112px}
+#box{max-width:900px;margin:0 auto;border-left:4px solid var(--accent);border-top:none;border-right:none;border-bottom:none;box-shadow:0 18px 60px rgba(0,0,0,.42)}
+#bar{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.82));border-top:none;padding:72px 24px 24px}
+
+@media (max-width:900px){#brand{display:none}}
+@media (max-width:700px){#ui{padding:14px}#box{padding:14px}#content{font-size:1.05em}.btn{width:100%}#choices{width:100%}#settingsBtn{width:auto}}
+</style>
+</head>
+<body>
+<div id="brand"><a href="https://aoyayincilik.com" target="_blank"><img src="assets/logoAO.png" alt="AO Publishing"></a></div>
+<div id="game">
+<button id="fs" onclick="toggleFS()">⛶</button>
+<div id="settings">
+<label for="boxAlpha">Kutu Opakligi</label><input id="boxAlpha" type="range" min="0" max="100" value="92" oninput="setAlpha()">
+<label for="textAlpha">Metin Opakligi</label><input id="textAlpha" type="range" min="0" max="100" value="100" oninput="setAlpha()">
+</div>
+<button id="settingsBtn" class="btn" onclick="toggleSettings()">Ayarlar</button>
+<div id="viewport"><img id="bg"><img id="char"><div id="ui"><div id="box"><div id="name"></div><div id="content"></div></div></div></div>
+<div id="bar"><button class="btn" style="display:block" onclick="goBack()">↩ Geri</button><div id="choices"></div></div>
+</div>
+<script>
+const story={"a1ef7135": {"title": "1. THE FUNERAL — THE EMPTY THRONE", "char_name": "1. THE FUNERAL — THE EMPTY THRONE", "content": "King Hamlet is dead. The family gathers for his funeral. Claudius has already taken his brother's place and married Gertrude. Everyone expects you to accept the new Don.\n\nBut something feels wrong. Your father's chair is occupied, your mother has moved on, and your uncle now controls the family.\n\nYou must decide what Hamlet does next.", "bg": "assets/sahne1tony.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Challenge Claudius publicly", "cond": "", "act": "", "next": "a0e383f2"}, {"text": "Stay silent and pretend to accept him", "cond": "", "act": "", "next": "e803caa0"}, {"text": "Leave the Corleone family", "cond": "", "act": "", "next": "8663afef"}]}, "a0e383f2": {"title": "1.1 A DANGEROUS CONFRONTATION", "char_name": "1.1 A DANGEROUS CONFRONTATION", "content": "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n<html><head><meta name=\"qrichtext\" content=\"1\" /><meta charset=\"utf-8\" /><style type=\"text/css\">\np, li { white-space: pre-wrap; }\nhr { height: 1px; border-width: 0; }\nli.unchecked::marker { content: \"\\2610\"; }\nli.checked::marker { content: \"\\2612\"; }\n</style></head><body style=\" font-family:'Segoe UI','Arial'; font-size:10pt; font-weight:400; font-style:normal;\">\n<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">You challenge Claudius in front of the family. He keeps his composure, but his eyes turn cold. </p>\n<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\">CLAUDIUS: “Careful, Hamlet. Words can be dangerous in this family.” You are now being watched. You need to decide how to protect yourself and uncover the truth.</p></body></html>", "bg": "assets/sahne1tony.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Investigate your father's death", "cond": "", "act": "", "next": "1936d253"}, {"text": "Gather allies against Claudius", "cond": "", "act": "", "next": "0e3444fa"}]}, "e803caa0": {"title": "1.2 THE SILENT HEIR", "char_name": "1.2 THE SILENT HEIR", "content": "You say nothing and act as if you accept Claudius as the new Don. He believes you are harmless.\n\nThat night, Horatio brings you a strange report: someone has seen a figure who looks exactly like your father near the old mansion.", "bg": "assets/sahne2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Meet the Ghost", "cond": "", "act": "", "next": "13877af5"}, {"text": "Investigate alone", "cond": "", "act": "", "next": "b4fa7d4d"}]}, "8663afef": {"title": "1.3 THE WAY OUT", "char_name": "1.3 THE WAY OUT", "content": "You decide to leave the Corleone family behind. As you prepare to go, Horatio stops you.\n\nHORATIO: “If you leave now, you may never learn what happened to your father. Are you sure you want to walk away?”\n\nThe choice is yours.", "bg": "assets/sahne2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Return to the mansion and seek the truth", "cond": "", "act": "", "next": "6d7bd108"}, {"text": "Leave and start a new life", "cond": "", "act": "", "next": "cbe9a6bd"}]}, "1936d253": {"title": "1.1.1 THE INVESTIGATION", "char_name": "1.1.1 THE INVESTIGATION", "content": "Your investigation points toward Claudius, but suspicion is not proof. You discover that he becomes nervous whenever anyone mentions your father's death.\n\nYou need a way to test him without making a direct accusation.", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Arrange the family movie night", "cond": "", "act": "", "next": "4e7591ac"}, {"text": "Confront Claudius directly", "cond": "", "act": "", "next": "f3786248"}]}, "0e3444fa": {"title": "1.1.2 THE FAMILY ALLIANCE", "char_name": "1.1.2 THE FAMILY ALLIANCE", "content": "You approach Laertes and ask him to stand with you against Claudius. Laertes is loyal to his own family, but he does not trust your motives.\n\nLAERTES: “Why should I risk my life for you? Tell me what you know.”", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Tell Laertes everything", "cond": "", "act": "", "next": "2ba94bc3"}, {"text": "Keep the truth from him and use him", "cond": "", "act": "", "next": "4b565e22"}]}, "13877af5": {"title": "1.2.1 THE GHOST'S SECRET", "char_name": "1.2.1 THE GHOST'S SECRET", "content": "The Ghost appears in the darkness.\n\nGHOST: “My son, Claudius shot me to steal my power and take my place. Do not let my murder go unanswered.”\n\nYou finally know what happened. But how should you respond?", "bg": "assets/sahne2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Promise revenge", "cond": "", "act": "", "next": "7e67a0c3"}, {"text": "Seek justice without becoming a killer", "cond": "", "act": "", "next": "3e39d697"}]}, "b4fa7d4d": {"title": "1.2.2 A DANGEROUS DISCOVERY", "char_name": "1.2.2 A DANGEROUS DISCOVERY", "content": "You search the old office alone and find a document linking Claudius to a secret payment made on the night your father died.\n\nThe document could destroy him. But revealing it may put your mother in danger.", "bg": "assets/1.2.2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Show the document to Gertrude", "cond": "", "act": "", "next": "a3789e42"}, {"text": "Use it to blackmail Claudius", "cond": "", "act": "", "next": "a26ae490"}]}, "6d7bd108": {"title": "1.3.1 THE RETURN", "char_name": "1.3.1 THE RETURN", "content": "You return to the mansion. At midnight, the Ghost appears and reveals the truth: Claudius murdered King Hamlet.\n\nGHOST: “Remember me.”\n\nYou have come back for a reason. What will you do with the truth?", "bg": "assets/sahne2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Accept the mission and seek revenge", "cond": "", "act": "", "next": "31e795d8"}, {"text": "Refuse revenge and protect your conscience", "cond": "", "act": "", "next": "e9327516"}]}, "cbe9a6bd": {"title": "1.3.2 A NEW LIFE", "char_name": "1.3.2 A NEW LIFE", "content": "You leave the Corleone estate and try to disappear. But news reaches you that Claudius is searching for you. He believes you know something about the old Don's death.\n\nYou have one chance to decide how to protect your future.", "bg": "assets/sahne1.3.2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Disappear completely", "cond": "", "act": "", "next": "4286c51c"}, {"text": "Expose Claudius from outside the family", "cond": "", "act": "", "next": "cfd4c2e3"}]}, "4e7591ac": {"title": "1.1.1.1 THE FAMILY MOVIE NIGHT", "char_name": "1.1.1.1 THE FAMILY MOVIE NIGHT", "content": "You invite Claudius and Gertrude to watch a scene from an old film about a boss being attacked.\n\nDuring the scene, Claudius becomes visibly disturbed and storms out. His reaction strongly suggests guilt, but you still have to choose your next move.", "bg": "assets/sahne4.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Use his reaction to turn the family against him", "cond": "", "act": "", "next": "24f8c631"}, {"text": "Confront him and risk a violent response", "cond": "", "act": "", "next": "415fd81a"}]}, "f3786248": {"title": "1.1.1.2 FACE TO FACE", "char_name": "1.1.1.2 FACE TO FACE", "content": "You confront Claudius in his office and accuse him of murdering your father. He denies everything and calls his guards.\n\nYou can either retreat with what you know or stand your ground.", "bg": "assets/sahne6.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Leave and expose him publicly", "cond": "", "act": "", "next": "b0fd5484"}, {"text": "Stay and fight for the throne", "cond": "", "act": "", "next": "415fd81a"}]}, "2ba94bc3": {"title": "1.1.2.1 THE TRUTH BETWEEN ALLIES", "char_name": "1.1.2.1 THE TRUTH BETWEEN ALLIES", "content": "You tell Laertes everything, including the Ghost's accusation. Laertes is shocked, but he agrees that Claudius must answer for his crimes.\n\nTogether, you must decide whether to seek justice openly or take control yourselves.", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Bring the evidence to the authorities", "cond": "", "act": "", "next": "dd59c305"}, {"text": "Plan to remove Claudius and rule together", "cond": "", "act": "", "next": "24f8c631"}]}, "4b565e22": {"title": "1.1.2.2 A DANGEROUS ALLIANCE", "char_name": "1.1.2.2 A DANGEROUS ALLIANCE", "content": "You hide the truth from Laertes and use his anger to turn him against Claudius. Your plan works at first, but Laertes begins asking questions.\n\nHe demands to know what you are really planning.", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Tell him the truth before it is too late", "cond": "", "act": "", "next": "32b3b1fb"}, {"text": "Keep manipulating him", "cond": "", "act": "", "next": "5e6c72f9"}]}, "7e67a0c3": {"title": "1.2.1.1 THE OATH OF REVENGE", "char_name": "1.2.1.1 THE OATH OF REVENGE", "content": "You swear to avenge your father. Horatio warns you that revenge may destroy what remains of the family.\n\nHORATIO: “If you answer murder with murder, what will make you different from Claudius?”", "bg": "assets/1.2.1.1.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Take the throne after defeating Claudius", "cond": "", "act": "", "next": "24f8c631"}, {"text": "Pursue revenge even if it costs you everything", "cond": "", "act": "", "next": "415fd81a"}]}, "3e39d697": {"title": "1.2.1.2 JUSTICE, NOT REVENGE", "char_name": "1.2.1.2 JUSTICE, NOT REVENGE", "content": "You refuse to become another killer. You collect the evidence and prepare to reveal Claudius's crimes.\n\nBut the truth could destroy the family and put everyone connected to it at risk.", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Reveal everything and accept the consequences", "cond": "", "act": "", "next": "dd59c305"}, {"text": "Protect your mother and keep some secrets hidden", "cond": "", "act": "", "next": "c4d8eb35"}]}, "a3789e42": {"title": "1.2.2.1 MOTHER AND SON", "char_name": "1.2.2.1 MOTHER AND SON", "content": "You show Gertrude the document. She is shaken and admits that she suspected Claudius was hiding something.\n\nGERTRUDE: “If you expose him, this family may be destroyed. If you stay silent, he will remain in power.”", "bg": "assets/sahne5.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Ask Gertrude to testify against Claudius", "cond": "", "act": "", "next": "dd59c305"}, {"text": "Keep the secret to protect her", "cond": "", "act": "", "next": "c4d8eb35"}]}, "a26ae490": {"title": "1.2.2.2 THE PRICE OF SILENCE", "char_name": "1.2.2.2 THE PRICE OF SILENCE", "content": "You send Claudius a message: you have proof of his crime. He offers you money, influence and a place beside him if you stay silent.\n\nYou must decide whether to accept his offer.", "bg": "assets/sahne3.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Accept the deal and join Claudius", "cond": "", "act": "", "next": "6ceef775"}, {"text": "Reject the deal and confess what you know", "cond": "", "act": "", "next": "cc6e54f7"}]}, "31e795d8": {"title": "1.3.1.1 THE GHOST'S COMMAND", "char_name": "1.3.1.1 THE GHOST'S COMMAND", "content": "You accept the Ghost's mission. Your father's words echo in your mind. You return to the mansion, determined to confront Claudius.\n\nHoratio asks you one final question: “Will you seek justice, or only revenge?”", "bg": "assets/sahne2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Take revenge and claim the family throne", "cond": "", "act": "", "next": "24f8c631"}, {"text": "Expose Claudius, then leave the family", "cond": "", "act": "", "next": "b0fd5484"}]}, "e9327516": {"title": "1.3.1.2 THE REFUSAL", "char_name": "1.3.1.2 THE REFUSAL", "content": "You refuse to follow the Ghost's demand. You believe that another murder will only continue the family's curse.\n\nBut Claudius still controls the empire, and he may never allow you to leave peacefully.", "bg": "assets/1.3.1.2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Leave the family forever", "cond": "", "act": "", "next": "8b150b47"}, {"text": "Tell Horatio everything and expose Claudius", "cond": "", "act": "", "next": "dd59c305"}]}, "4286c51c": {"title": "1.3.2.1 NO TURNING BACK", "char_name": "1.3.2.1 NO TURNING BACK", "content": "You disappear and begin a quiet life far from the Corleone family. For a while, you are safe.\n\nThen Horatio sends you a message: Claudius has been exposed, but the family wants you to return and take responsibility.", "bg": "assets/1.3.2.1.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Return and rebuild the family", "cond": "", "act": "", "next": "32b3b1fb"}, {"text": "Stay away and never look back", "cond": "", "act": "", "next": "8b150b47"}]}, "cfd4c2e3": {"title": "1.3.2.2 THE FINAL TESTIMONY", "char_name": "1.3.2.2 THE FINAL TESTIMONY", "content": "You send the evidence to the authorities and reveal Claudius's crimes. The news spreads quickly. The Corleone empire is on the edge of collapse.\n\nYou can now choose what happens to the family legacy.", "bg": "assets/1.3.2.2.jpg", "char": "", "bgm": "", "sfx": "", "trans": "fade", "choices": [{"text": "Help the victims and rebuild your life", "cond": "", "act": "", "next": "dd59c305"}, {"text": "Walk away and let the family fall", "cond": "", "act": "", "next": "b0fd5484"}]}, "24f8c631": {"title": "THE NEW DON", "char_name": "THE NEW DON", "content": "Claudius is gone, and you take his place. The family celebrates its new leader. But as you sit in your father's chair, you realise that power has changed you.\n\nYou have defeated the old Don. Have you become him?", "bg": "assets/NEWDON.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "415fd81a": {"title": "THE PRICE OF REVENGE", "char_name": "THE PRICE OF REVENGE", "content": "Your revenge succeeds, but the family is destroyed by violence. You win the battle and lose almost everything that mattered.\n\nThe last words of the Ghost bring you no peace.", "bg": "assets/revenge.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "b0fd5484": {"title": "THE FALL OF THE CORLEONES", "char_name": "THE FALL OF THE CORLEONES", "content": "The truth becomes public. The authorities dismantle the Corleone empire, and its fortune is taken away. The family name survives only in the newspapers.\n\nAt last, the lies are over.", "bg": "assets/fallofcors.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "dd59c305": {"title": "JUSTICE PREVAILS", "char_name": "JUSTICE PREVAILS", "content": "You reveal the truth and refuse to continue the cycle of violence. Claudius loses his power, and the victims finally receive justice.\n\nThe Corleone empire ends, but a different future becomes possible.", "bg": "assets/JUSTICE PREVAILS.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "32b3b1fb": {"title": "REDEMPTION", "char_name": "REDEMPTION", "content": "You choose honesty over ambition. Laertes stands with you, and together you help the remaining family members leave the criminal world.\n\nFor the first time, the Corleone name may stand for something better.", "bg": "assets/redemption.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "5e6c72f9": {"title": "THE SECOND BETRAYAL", "char_name": "THE SECOND BETRAYAL", "content": "Laertes discovers that you manipulated him. He turns against you and joins Claudius's remaining supporters.\n\nYour plan collapses because you used betrayal to fight betrayal.", "bg": "assets/2nd Betrayal.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "c4d8eb35": {"title": "1.2.2.2 THE PRICE OF SILENCE", "char_name": "THE PRICE OF SILENCE", "content": "You protect your mother and keep the evidence hidden. Claudius remains in power, and the family continues under the shadow of his crime.\n\nSometimes silence protects people. Sometimes it protects the guilty.", "bg": "assets/silence.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "6ceef775": {"title": "DEAL WITH THE DEVIL", "char_name": "DEAL WITH THE DEVIL", "content": "You accept Claudius's offer. You gain money and influence, but you become part of the corruption you once hated.\n\nThe family survives. Your conscience does not.", "bg": "assets/dealdevil.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "cc6e54f7": {"title": "A CLEAN SLATE", "char_name": "A CLEAN SLATE", "content": "You reject Claudius's offer and confess everything. You lose your place in the family, but you are finally free from its lies.\n\nYou cannot change the past, but you can choose what comes next.", "bg": "assets/Slate.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}, "8b150b47": {"title": "THE ESCAPE", "char_name": "THE ESCAPE", "content": "You leave the Corleone world behind. No throne, no revenge, no family business. You choose a life that belongs to you.\n\nThe empire is no longer your responsibility.", "bg": "assets/ESCAPE.jpg", "char": "", "bgm": "", "sfx": "", "trans": "slow", "choices": []}};
+let history=[];
+let currentId=null;
+let bgmAudio = new Audio();
+bgmAudio.loop = true;
+let currentBgm = "";
+
+let transTimer = null;
+
+function show(id,isBack=false){
+  const s=story[id];
+  if(!s)return;
+  if(!isBack&&currentId)history.push(currentId);
+  currentId=id;
+
+  const bgEl=document.getElementById('bg');
+  const charEl=document.getElementById('char');
+  const boxEl=document.getElementById('box');
+  const ch=document.getElementById('choices');
+  const bgChanged=bgEl.getAttribute('src')!==s.bg;
+  const isEnding=s.choices.length===0||s.trans==='slow';
+  const dur=isEnding?650:(s.trans==='fade'?320:0);
+
+  clearTimeout(transTimer);
+  boxEl.classList.add('is-fading');
+  ch.classList.add('is-fading');
+  charEl.classList.add('is-fading');
+  bgEl.classList.toggle('is-ending',isEnding);
+  if(bgChanged&&dur>0)bgEl.classList.add('is-fading');
+
+  transTimer=setTimeout(()=>{
+    if(bgChanged){
+      bgEl.onload=()=>{
+        bgEl.classList.remove('is-fading');
+        bgEl.onload=null;
+      };
+      bgEl.src=s.bg;
+      setTimeout(()=>bgEl.classList.remove('is-fading'),dur+150);
+    }else{
+      bgEl.classList.remove('is-fading');
+    }
+
+    charEl.src=s.char;
+    charEl.style.display=s.char?'block':'none';
+    document.getElementById('name').innerText=s.char_name;
+    document.getElementById('content').innerHTML=s.content;
+
+    if (s.bgm && s.bgm !== currentBgm) {
+      bgmAudio.src = s.bgm;
+      bgmAudio.play().catch(e => console.log("Audio play blocked until interaction"));
+      currentBgm = s.bgm;
+    } else if (!s.bgm && currentBgm) {
+      bgmAudio.pause();
+      currentBgm = "";
+    }
+
+    if (s.sfx) {
+      let sfx = new Audio(s.sfx);
+      sfx.play().catch(e => console.log("SFX play blocked"));
+    }
+
+    ch.innerHTML='';
+    s.choices.forEach(o=>{
+      const b=document.createElement('button');
+      b.className='btn';
+      b.innerText=o.text;
+      b.onclick=()=>{if(o.act)eval(o.act);show(o.next)};
+      ch.appendChild(b);
+    });
+
+    requestAnimationFrame(()=>{
+      boxEl.classList.remove('is-fading');
+      ch.classList.remove('is-fading');
+      if(s.char)charEl.classList.remove('is-fading');
+    });
+  },dur);
+}
+function goBack(){if(history.length>0)show(history.pop(),true)}
+function toggleFS(){
+  const g=document.getElementById('game');
+  if(!document.fullscreenElement)g.requestFullscreen();
+  else document.exitFullscreen();
+}
+function toggleSettings(){
+  const p=document.getElementById('settings');
+  const open=p.style.display!=='block';
+  p.style.display=open?'block':'none';
+  p.classList.toggle('open',open);
+}
+function setAlpha(){
+  const a = document.getElementById('boxAlpha').value/100;
+  document.documentElement.style.setProperty('--box-alpha', a);
+  const box = document.getElementById('box');
+  if (a <= 0) {
+    box.style.border = 'none';
+    box.style.boxShadow = 'none';
+  } else {
+    box.style.border = '';
+    box.style.boxShadow = '';
+  }
+  document.documentElement.style.setProperty('--text-alpha',document.getElementById('textAlpha').value/100);
+}
+show("a1ef7135");
+</script>
+</body>
+</html>
